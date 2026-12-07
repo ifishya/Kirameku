@@ -1,0 +1,35 @@
+[
+  {
+    "id": 1,
+    "name": "GitHub",
+    "url": "https://github.com/ifishya",
+    "avatar": "https://github.com/ifishya.png",
+    "description": "代码都在这里",
+    "sort": 1,
+    "is_approved": true,
+    "created_at": "2026-05-15T12:00:00",
+    "updated_at": "2026-05-15T12:00:00"
+  },
+  {
+    "id": 2,
+    "name": "Cloudflare",
+    "url": "https://dash.cloudflare.com",
+    "avatar": "https://www.cloudflare.com/favicon.ico",
+    "description": "站点托管与 DNS",
+    "sort": 2,
+    "is_approved": true,
+    "created_at": "2026-05-15T12:00:00",
+    "updated_at": "2026-05-15T12:00:00"
+  },
+  {
+    "id": 3,
+    "name": "Next.js 文档",
+    "url": "https://nextjs.org/docs",
+    "avatar": "https://nextjs.org/favicon.ico",
+    "description": "查 API 用",
+    "sort": 3,
+    "is_approved": true,
+    "created_at": "2026-05-15T12:00:00",
+    "updated_at": "2026-05-15T12:00:00"
+  }
+]
