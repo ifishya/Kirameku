@@ -23,10 +23,16 @@ function readPosts() {
 	const posts = files.map((file) => {
 		const raw = fs.readFileSync(path.join(dir, file), "utf8");
 		const { data, content } = matter(raw);
+		// 未加引号的日期会被 YAML 解析成 Date 对象，这里直接读原文，避免时区偏移
+		const fmRaw = (raw.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || "";
+		const fmStr = (key) => {
+			const m = new RegExp(`^[ \\t]*${key}[ \\t]*:[ \\t]*(.*)$`, "m").exec(fmRaw);
+			return m ? m[1].trim().replace(/^["']|["']$/g, "") : "";
+		};
 		const slug = data.slug || file.replace(/\.mdx?$/, "");
 		const body = content.trim();
 		const words = body.replace(/\s/g, "").length;
-		const published = data.published_at || data.date || "2026-01-01T00:00:00";
+		const published = fmStr("published_at") || fmStr("date") || "2026-01-01T00:00:00";
 		// 封面文件不在 public 里就当没封面，避免线上 404
 		let cover = data.cover || "";
 		if (cover.startsWith("/") && !fs.existsSync(path.join(root, "public", cover))) {
@@ -47,8 +53,8 @@ function readPosts() {
 			word_count: words,
 			reading_time: Math.max(1, Math.round(words / 400)),
 			published_at: published,
-			created_at: data.created_at || published,
-			updated_at: data.updated_at || published,
+			created_at: fmStr("created_at") || published,
+			updated_at: fmStr("updated_at") || published,
 			content: body,
 		};
 	});
