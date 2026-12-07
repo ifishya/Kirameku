@@ -1,41 +1,41 @@
 {
   "albums": [
     {
-      "id": "spring-2026",
-      "title": "2026 春日影像",
-      "description": "记录这个春天的美好瞬间",
-      "cover": "https://picsum.photos/seed/spring26/800/600",
-      "date": "2026.03",
+      "title": "壁纸",
+      "description": "收集的图，偶尔换一张",
+      "cover": "/images/1.webp",
+      "date": "2026.05",
+      "created_at": "2026-05-15T12:00:00",
+      "updated_at": "2026-05-15T12:00:00",
       "photos": [
-        {
-          "url": "https://picsum.photos/seed/s1/800/600",
-          "caption": "樱花盛开"
-        },
-        {
-          "url": "https://picsum.photos/seed/s2/800/600",
-          "caption": "西湖落日"
-        },
-        {
-          "url": "https://picsum.photos/seed/s3/800/600",
-          "caption": "校园一角"
-        }
+        { "url": "/images/20.webp", "caption": "" },
+        { "url": "/images/34.webp", "caption": "" },
+        { "url": "/images/36.webp", "caption": "" },
+        { "url": "/images/39.webp", "caption": "" },
+        { "url": "/images/41.webp", "caption": "" },
+        { "url": "/images/42.webp", "caption": "" },
+        { "url": "/images/55.webp", "caption": "" },
+        { "url": "/images/57.webp", "caption": "" },
+        { "url": "/images/58.webp", "caption": "" }
       ]
     },
     {
-      "id": "lab-life",
-      "title": "实验室日常",
-      "description": "科研人的苦与乐",
-      "cover": "https://picsum.photos/seed/lab/800/600",
-      "date": "2026.02",
+      "title": "照片",
+      "description": "随手存的",
+      "cover": "/images/60.webp",
+      "date": "2026.05",
+      "created_at": "2026-05-15T12:00:00",
+      "updated_at": "2026-05-15T12:00:00",
       "photos": [
-        {
-          "url": "https://picsum.photos/seed/l1/800/600",
-          "caption": "分子模型"
-        },
-        {
-          "url": "https://picsum.photos/seed/l2/800/600",
-          "caption": "深夜实验室"
-        }
+        { "url": "/images/60.webp", "caption": "" },
+        { "url": "/images/61.webp", "caption": "" },
+        { "url": "/images/63.webp", "caption": "" },
+        { "url": "/images/119.webp", "caption": "" },
+        { "url": "/images/121.webp", "caption": "" },
+        { "url": "/images/127.webp", "caption": "" },
+        { "url": "/images/130.webp", "caption": "" },
+        { "url": "/images/133.webp", "caption": "" },
+        { "url": "/images/134.webp", "caption": "" }
       ]
     }
   ]
