@@ -231,8 +231,30 @@ console.log(
 
 /* ---------------- 歌单：构建时从网易云拉一次 ---------------- */
 
+/** 探测歌曲是否可播（版权受限的歌会 404） */
+async function probeAudio(url) {
+	try {
+		const controller = new AbortController();
+		const timer = setTimeout(() => controller.abort(), 5000);
+		const res = await fetch(url, {
+			redirect: "follow",
+			headers: { range: "bytes=0-0" },
+			signal: controller.signal,
+		});
+		clearTimeout(timer);
+		const type = res.headers.get("content-type") || "";
+		res.body?.cancel?.();
+		if (res.status === 404 || res.status === 403) return false;
+		return !type || /audio|octet-stream/.test(type);
+	} catch {
+		// 网络抖动时保留这首歌，别因为一次探测把整张歌单丢掉
+		return true;
+	}
+}
+
 async function buildMusic() {
 	const musicFile = path.join(root, "public", "music.json");
+	const lrcDir = path.join(root, "public", "music");
 	let playlistId = "";
 	try {
 		const raw = fs.readFileSync(path.join(root, "siteConfig.ts"), "utf8");
@@ -251,10 +273,67 @@ async function buildMusic() {
 		const { default: Meting } = await import("@meting/core");
 		const meting = new Meting("netease");
 		meting.format(true);
-		const result = await meting.playlist(String(playlistId));
-		const songs = JSON.parse(result);
-		fs.writeFileSync(musicFile, JSON.stringify(songs), "utf8");
-		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首`);
+		const raw = await meting.playlist(String(playlistId));
+		const list = JSON.parse(raw);
+
+		// 清掉上次生成的歌词，避免残留
+		if (fs.existsSync(lrcDir)) fs.rmSync(lrcDir, { recursive: true, force: true });
+		fs.mkdirSync(lrcDir, { recursive: true });
+
+		const songs = [];
+		let skipped = 0;
+		for (const item of list) {
+			const id = item.url_id || item.id;
+			if (!id) continue;
+
+			// 官方 outer 直链，不签名不过期；VIP/版权歌会 404
+			const src = `https://music.163.com/song/media/outer/url?id=${id}.mp3`;
+			if (!(await probeAudio(src))) {
+				skipped += 1;
+				console.log(`[music] 跳过（版权受限）${item.name}`);
+				continue;
+			}
+
+			// 封面
+			let cover = "";
+			try {
+				const pic = JSON.parse(await meting.pic(id));
+				cover = pic?.url || "";
+			} catch {
+				/* ignore */
+			}
+
+			// 歌词存成本地文件，前端直接 fetch
+			let lrcUrl = "";
+			try {
+				const rawLrc = await meting.lyric(id);
+				let text = "";
+				try {
+					text = JSON.parse(rawLrc)?.lyric || "";
+				} catch {
+					text = String(rawLrc || "");
+				}
+				if (text.trim()) {
+					fs.writeFileSync(path.join(lrcDir, `${id}.lrc`), text, "utf8");
+					lrcUrl = `/music/${id}.lrc`;
+				}
+			} catch {
+				/* ignore */
+			}
+
+			songs.push({
+				id: Number(id),
+				name: item.name || "",
+				artist: Array.isArray(item.artist) ? item.artist.join(" / ") : String(item.artist || ""),
+				album: item.album || "",
+				src,
+				cover,
+				lrcUrl,
+			});
+		}
+
+		fs.writeFileSync(musicFile, JSON.stringify(songs, null, 2), "utf8");
+		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首可播${skipped ? `（跳过 ${skipped} 首）` : ""}`);
 	} catch (error) {
 		fs.writeFileSync(musicFile, "[]", "utf8");
 		console.log(`[music] 拉取失败（${error?.message || error}），写入空列表`);
