@@ -2,9 +2,9 @@
 
 export const siteConfig = {
   // 网站标题与博主信息
-  title: "Starhiroの小站",
-  url: "https://boke.hiromu.top",
-  authorName: "Starhiro",
+  title: "FISH",
+  url: "https://ifish.dpdns.org",
+  authorName: "ifish",
   bio: "项目开源在 GitHub,点击下面的GitHub图标跳转,欢迎 star 和 fork！(◕‿◕)",
 
   // 头像设置
@@ -23,10 +23,10 @@ export const siteConfig = {
   ],
 
   // 默认封面图
-  defaultPostCover: "/images/default-cover.jpg",
+  defaultPostCover: "/images/1.webp",
 
   // 照片墙预览图
-  photoWallImage: "/images/photo-wall.jpg",
+  photoWallImage: "/images/42.webp",
 
   // 云音乐配置（网易云音乐）
   // 填歌单 ID 则自动拉取整个歌单，填歌曲 ID 列表则只播放指定歌曲
@@ -38,7 +38,7 @@ export const siteConfig = {
 
   // 社交链接
   social: {
-    github: "https://github.com/Xinghongia/Kirameku",
+    github: "https://github.com/ifishya",
     gitee: "https://gitee.com/hongzyh",
     google: "mailto:guh982719@gmail.com",
     email: "your.email@example.com",
