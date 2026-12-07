@@ -1,12 +1,41 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { projects } from "./projectsData";
+import { getProjects, type ProjectItem } from "@/app/api/projects";
+import type { Project } from "./projectsData";
 import { FolderGit2, ExternalLink } from "lucide-react";
+
+/** 后台「项目管理」写的是 snake_case，这里转成页面用的形状 */
+function toProject(p: ProjectItem): Project {
+  return {
+    id: String(p.id),
+    name: p.name,
+    description: p.description,
+    longDescription: p.long_description,
+    coverImage: p.cover_image,
+    techStack: p.tech_stack || [],
+    links: {
+      github: p.link_github || undefined,
+      gitee: p.link_gitee || undefined,
+      live: p.link_live || undefined,
+      docs: p.link_docs || undefined,
+    },
+    featured: p.is_featured,
+    status: (p.status as Project["status"]) || "active",
+    statusLabel: p.status_label,
+  };
+}
 
 export default function ProjectsPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [projects, setProjects] = useState<Project[]>([]);
+
+  useEffect(() => {
+    getProjects()
+      .then((list) => setProjects(list.map(toProject)))
+      .catch(() => {});
+  }, []);
 
   const filtered = useMemo(() => {
     if (!searchQuery.trim()) return projects;
@@ -17,7 +46,7 @@ export default function ProjectsPage() {
         p.description.toLowerCase().includes(q) ||
         p.techStack.some((t) => t.toLowerCase().includes(q))
     );
-  }, [searchQuery]);
+  }, [searchQuery, projects]);
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-12 relative z-10">
