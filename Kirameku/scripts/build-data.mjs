@@ -27,12 +27,17 @@ function readPosts() {
 		const body = content.trim();
 		const words = body.replace(/\s/g, "").length;
 		const published = data.published_at || data.date || "2026-01-01T00:00:00";
+		// 封面文件不在 public 里就当没封面，避免线上 404
+		let cover = data.cover || "";
+		if (cover.startsWith("/") && !fs.existsSync(path.join(root, "public", cover))) {
+			cover = "";
+		}
 
 		return {
 			slug,
 			title: data.title || slug,
 			description: data.description || "",
-			cover: data.cover || "",
+			cover,
 			category: data.category || "",
 			tags: Array.isArray(data.tags) ? data.tags : [],
 			status: data.status || "published",
@@ -75,11 +80,33 @@ function buildCategories(posts) {
 	return [...map.values()];
 }
 
-/* ---------------- 相册 / 照片：data/albums.ts ---------------- */
+/* ---------------- 相册 / 照片 ----------------
+ * 优先读 data/albums.json（本地后台写这个），
+ * 没有再回落到作者留下的 data/albums.ts。
+ */
+
+async function loadAlbumSource() {
+	if (exists("data/albums.json")) {
+		try {
+			const json = JSON.parse(fs.readFileSync(path.join(root, "data", "albums.json"), "utf8"));
+			return json.albums || [];
+		} catch {
+			/* 落到 ts */
+		}
+	}
+	if (!exists("data/albums.ts")) return [];
+	try {
+		const { albums = [] } = await import("../data/albums.ts");
+		return albums;
+	} catch (error) {
+		console.log(`[data] 读取 data/albums.ts 失败（${error?.message || error}），相册留空`);
+		return [];
+	}
+}
 
 async function readAlbums() {
-	if (!exists("data/albums.ts")) return { albums: [], photos: [] };
-	const { albums = [] } = await import("../data/albums.ts");
+	const albums = await loadAlbumSource();
+	if (!albums.length) return { albums: [], photos: [] };
 
 	let photoId = 0;
 	const photos = [];
@@ -112,11 +139,31 @@ async function readAlbums() {
 	return { albums: out, photos };
 }
 
-/* ---------------- 说说：data/moments.ts ---------------- */
+/* ---------------- 说说 ----------------
+ * 同样优先 data/moments.json（后台写的），再回落 data/moments.ts。
+ */
+
+async function loadMomentSource() {
+	if (exists("data/moments.json")) {
+		try {
+			const json = JSON.parse(fs.readFileSync(path.join(root, "data", "moments.json"), "utf8"));
+			return json.moments || [];
+		} catch {
+			/* 落到 ts */
+		}
+	}
+	if (!exists("data/moments.ts")) return [];
+	try {
+		const { momentsData = [] } = await import("../data/moments.ts");
+		return momentsData;
+	} catch (error) {
+		console.log(`[data] 读取 data/moments.ts 失败（${error?.message || error}），说说留空`);
+		return [];
+	}
+}
 
 async function readChatters() {
-	if (!exists("data/moments.ts")) return [];
-	const { momentsData = [] } = await import("../data/moments.ts");
+	const momentsData = await loadMomentSource();
 
 	return momentsData
 		.map((m, i) => ({
