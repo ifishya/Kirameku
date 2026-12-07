@@ -3,9 +3,9 @@
 export const siteConfig = {
   // 网站标题与博主信息
   title: "FISH",
-  url: "https://ifish.dpdns.org",
+  url: "https://k.ifish.dpdns.org",
   authorName: "ifish",
-  bio: "项目开源在 GitHub,点击下面的GitHub图标跳转,欢迎 star 和 fork！(◕‿◕)",
+  bio: "随便写点东西。代码在 GitHub，点下面的图标过去看看。",
 
   // 头像设置
   avatarUrl: "/images/hong.jpg",
