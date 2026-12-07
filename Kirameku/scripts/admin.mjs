@@ -89,6 +89,22 @@ function emitFrontmatter(obj) {
 	return lines.join("\n");
 }
 
+// 从原始 frontmatter 文本里取字段，躲开 YAML 把裸日期变成 Date 的问题
+function rawField(raw, key) {
+	const fm = (raw.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || "";
+	const m = new RegExp(`^[ \\t]*${key}[ \\t]*:[ \\t]*(.*)$`, "m").exec(fm);
+	return m ? m[1].trim().replace(/^["']|["']$/g, "") : "";
+}
+
+function normDate(v) {
+	if (!v) return "";
+	if (typeof v === "string") return v;
+	if (v instanceof Date && !Number.isNaN(v.getTime())) {
+		return `${v.getFullYear()}-${pad(v.getMonth() + 1)}-${pad(v.getDate())}T${pad(v.getHours())}:${pad(v.getMinutes())}:${pad(v.getSeconds())}`;
+	}
+	return String(v);
+}
+
 function readPosts() {
 	if (!fs.existsSync(postsDir)) return [];
 	return fs
@@ -108,7 +124,8 @@ function readPosts() {
 				tags: Array.isArray(d.tags) ? d.tags : [],
 				status: d.status || "published",
 				is_pinned: Boolean(d.is_pinned),
-				published_at: String(d.published_at || d.date || ""),
+				published_at:
+					rawField(raw, "published_at") || rawField(raw, "date") || normDate(d.published_at || d.date),
 				content: parsed.content.replace(/^\n+/, "").replace(/\s+$/, ""),
 			};
 		})
