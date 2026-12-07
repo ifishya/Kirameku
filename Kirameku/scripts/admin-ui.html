@@ -216,9 +216,16 @@ document.querySelectorAll("#tabs button").forEach((b) => {
     document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
     S.view = b.dataset.view;
     S.editPost = null;
+    history.replaceState(null, "", "#" + S.view);
     render();
   };
 });
+
+const INIT_VIEW = location.hash.replace("#", "");
+if (["posts", "albums", "moments"].includes(INIT_VIEW)) {
+  S.view = INIT_VIEW;
+  document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x.dataset.view === INIT_VIEW));
+}
 
 function render() {
   const m = $("#main");
@@ -306,7 +313,6 @@ function viewPostEditor() {
 
 function bindPostEditor() {
   $("#f-status").value = S.editPost.status === "draft" ? "draft" : "published";
-  $("#preview").style.display = "none";
   $("#f-content").addEventListener("keydown", (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); savePost(); }
   });
