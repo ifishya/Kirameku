@@ -1,9 +1,12 @@
 "use client";
 
-/**
- * 静态版先关掉看板娘：它要 214MB 的 public/live2d 资源，
- * 等以后接了 CDN 再打开。
- */
+import Script from "next/script";
+
 export default function Live2D() {
-  return null;
+  return (
+    <Script
+      src="/live2d/jsdelivr/random/autoload.js?v=4"
+      strategy="lazyOnload"
+    />
+  );
 }
