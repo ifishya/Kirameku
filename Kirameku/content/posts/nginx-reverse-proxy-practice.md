@@ -1,6 +1,7 @@
 ---
 title: Nginx 反向代理实战：一个域名跑多个服务
 slug: nginx-reverse-proxy
+cover: "/images/42.webp"
 description: 以 Kirameku 博客的真实配置为例，详解 Nginx 反向代理、location 匹配规则、WebSocket 支持和缓存控制，以及部署中踩过的坑
 date: 2026-05-18
 ---
