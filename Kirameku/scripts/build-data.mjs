@@ -252,6 +252,20 @@ async function probeAudio(url) {
 	}
 }
 
+/** 从歌曲详情拿专辑封面（meting 的 pic() 给的地址会 404） */
+async function neteaseCoverUrl(id) {
+	try {
+		const res = await fetch(`https://music.163.com/api/song/detail?ids=[${id}]`, {
+			headers: { referer: "https://music.163.com/", "user-agent": "Mozilla/5.0" },
+		});
+		if (!res.ok) return "";
+		const json = await res.json();
+		return json?.songs?.[0]?.album?.picUrl || "";
+	} catch {
+		return "";
+	}
+}
+
 async function buildMusic() {
 	const musicFile = path.join(root, "public", "music.json");
 	const lrcDir = path.join(root, "public", "music");
@@ -294,11 +308,20 @@ async function buildMusic() {
 				continue;
 			}
 
-			// 封面
+			// 封面：构建期下载到本地，避免 CDN 防盗链/失效
 			let cover = "";
 			try {
-				const pic = JSON.parse(await meting.pic(id));
-				cover = pic?.url || "";
+				const picUrl = await neteaseCoverUrl(id);
+				if (picUrl) {
+					const img = await fetch(`${picUrl}?param=300y300`);
+					if (img.ok) {
+						const buf = Buffer.from(await img.arrayBuffer());
+						if (buf.length > 1024) {
+							fs.writeFileSync(path.join(lrcDir, `${id}.jpg`), buf);
+							cover = `/music/${id}.jpg`;
+						}
+					}
+				}
 			} catch {
 				/* ignore */
 			}
