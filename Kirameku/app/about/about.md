@@ -2,29 +2,22 @@
 cover: "/images/2.webp"
 ---
 
-## 你好，我是 Starhiro
+## 你好，我是 ifish
 
-一位在读软件工程的大二学生，喜欢折腾技术，偶尔写写博客记录生活。
+喜欢折腾点技术，也喜欢到处拍照。这里放一些折腾的过程、随手拍的照片，和一些没头没尾的想法。
 
 ## 关于这个博客
 
-这个博客使用 **Next.js 16 + React 19 + Tailwind CSS 4** 构建，采用玻璃拟态（Glassmorphism）设计风格。在这里你可以看到我写的技术文章、日常说说、一起聊天的杂谈，还有照片墙和左下角内置的一些实用小工具。
+用 **Next.js 16 + React 19 + Tailwind CSS 4** 搭的静态站，玻璃拟态风格。文章、说说、相册、收藏夹、友链都在本地后台里改，改完推到 GitHub 就自动发布。
 
-## 技术栈
+## 在折腾的东西
 
-- **主力：** Spring Boot, Vue, React, Next.js, Python
-- **略懂：** LangChain, Flutter, Kotlin
-- **其他：** Git, Docker, Linux, TypeScript, Tailwind CSS
-
-## 兴趣爱好
-
-- 写代码，折腾各种项目
-- 听音乐，偶尔看看动漫
-- 爱运动，喜欢跑步
+- 这个博客本身
+- 一些 Web 上的小玩意
 
 ## 联系我
 
-- **GitHub：** [github.com/Xinghongia](https://github.com/Xinghongia)
-- **Email：** [3376219386@qq.com](mailto:3376219386@qq.com)
+- **GitHub：** [github.com/ifishya](https://github.com/ifishya)
+- **站点：** [k.ifish.dpdns.org](https://k.ifish.dpdns.org)
 
-> Stay hungry, stay foolish. —— 求知若饥，虚心若愚。
+> 这页的内容在 `app/about/about.md`，想改直接改。
