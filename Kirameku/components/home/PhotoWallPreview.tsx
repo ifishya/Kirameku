@@ -25,7 +25,11 @@ export default function PhotoWallPreview() {
     const targetTitle = isMobile ? "2" : "1";
     getAlbums()
       .then((albums) => {
-        const target = albums.find((a) => a.title === targetTitle);
+        // 原版按相册标题 "1"/"2" 取，找不到就退回第一个有照片的相册
+        const target =
+          albums.find((a) => a.title === targetTitle) ||
+          albums.find((a) => (a.photo_count ?? 0) > 0) ||
+          albums[0];
         if (!target) return;
         return getAlbumPhotos(target.id);
       })
