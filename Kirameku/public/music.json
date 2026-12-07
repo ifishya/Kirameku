@@ -1,1 +1,65 @@
-[{"id":1842728629,"name":"如果呢","artist":["郑润泽"],"album":"如果呢","pic_id":"109951165953469081","url_id":1842728629,"lyric_id":1842728629,"source":"netease"},{"id":5235487,"name":"雨爱","artist":["杨丞琳"],"album":"为日本加油","pic_id":"109951163115263393","url_id":5235487,"lyric_id":5235487,"source":"netease"},{"id":2082229673,"name":"答案","artist":["冒海飞","徐丽东"],"album":"音乐剧《嫌疑人X的献身》同名OST","pic_id":"109951168849172822","url_id":2082229673,"lyric_id":2082229673,"source":"netease"},{"id":101820,"name":"等你的季节","artist":["刘诗诗"],"album":"步步惊心 主题曲原声","pic_id":"109951168165997667","url_id":101820,"lyric_id":101820,"source":"netease"},{"id":1403318151,"name":"把回忆拼好给你","artist":["王贰浪"],"album":"把回忆拼好给你","pic_id":"109951164485969446","url_id":1403318151,"lyric_id":1403318151,"source":"netease"},{"id":1456890009,"name":"罗生门（Follow）","artist":["梨冻紧","Wiz_H张子豪"],"album":"罗生门（Follow）","pic_id":"109951165076380471","url_id":1456890009,"lyric_id":1456890009,"source":"netease"},{"id":1391891631,"name":"嗜好","artist":["颜人中"],"album":"嗜好","pic_id":"109951164373633387","url_id":1391891631,"lyric_id":1391891631,"source":"netease"},{"id":1973665667,"name":"海屿你","artist":["马也_Crabbit"],"album":"海屿你","pic_id":"109951170483263672","url_id":1973665667,"lyric_id":1973665667,"source":"netease"},{"id":3376604837,"name":"吹梦到西洲","artist":["叶里","Smile_小千"],"album":"吹梦到西洲","pic_id":"109951173146510700","url_id":3376604837,"lyric_id":3376604837,"source":"netease"}]
+[
+  {
+    "id": 1842728629,
+    "name": "如果呢",
+    "artist": "郑润泽",
+    "album": "如果呢",
+    "src": "https://music.163.com/song/media/outer/url?id=1842728629.mp3",
+    "cover": "https://p3.music.126.net/Z6u4SaUScXHkRfJe4JvWwQ==/1842728629.jpg?param=300y300",
+    "lrcUrl": "/music/1842728629.lrc"
+  },
+  {
+    "id": 5235487,
+    "name": "雨爱",
+    "artist": "杨丞琳",
+    "album": "为日本加油",
+    "src": "https://music.163.com/song/media/outer/url?id=5235487.mp3",
+    "cover": "https://p3.music.126.net/KqunL7UpyzOrSbCJylqYpw==/5235487.jpg?param=300y300",
+    "lrcUrl": "/music/5235487.lrc"
+  },
+  {
+    "id": 1403318151,
+    "name": "把回忆拼好给你",
+    "artist": "王贰浪",
+    "album": "把回忆拼好给你",
+    "src": "https://music.163.com/song/media/outer/url?id=1403318151.mp3",
+    "cover": "https://p3.music.126.net/d95Rjkt8xIuGEqBc_tNcKQ==/1403318151.jpg?param=300y300",
+    "lrcUrl": "/music/1403318151.lrc"
+  },
+  {
+    "id": 1456890009,
+    "name": "罗生门（Follow）",
+    "artist": "梨冻紧 / Wiz_H张子豪",
+    "album": "罗生门（Follow）",
+    "src": "https://music.163.com/song/media/outer/url?id=1456890009.mp3",
+    "cover": "https://p3.music.126.net/SkpOjhfXzc9ygEkIZJVRzA==/1456890009.jpg?param=300y300",
+    "lrcUrl": "/music/1456890009.lrc"
+  },
+  {
+    "id": 1391891631,
+    "name": "嗜好",
+    "artist": "颜人中",
+    "album": "嗜好",
+    "src": "https://music.163.com/song/media/outer/url?id=1391891631.mp3",
+    "cover": "https://p3.music.126.net/_UcY_Nl1Mo7Y1E5VPHqxzA==/1391891631.jpg?param=300y300",
+    "lrcUrl": "/music/1391891631.lrc"
+  },
+  {
+    "id": 1973665667,
+    "name": "海屿你",
+    "artist": "马也_Crabbit",
+    "album": "海屿你",
+    "src": "https://music.163.com/song/media/outer/url?id=1973665667.mp3",
+    "cover": "https://p3.music.126.net/T1vqtca5CF49sXorRBAbfw==/1973665667.jpg?param=300y300",
+    "lrcUrl": "/music/1973665667.lrc"
+  },
+  {
+    "id": 3376604837,
+    "name": "吹梦到西洲",
+    "artist": "叶里 / Smile_小千",
+    "album": "吹梦到西洲",
+    "src": "https://music.163.com/song/media/outer/url?id=3376604837.mp3",
+    "cover": "https://p3.music.126.net/QLK-a4Ma1UxuGSlriFyq_w==/3376604837.jpg?param=300y300",
+    "lrcUrl": "/music/3376604837.lrc"
+  }
+]
