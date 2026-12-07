@@ -1,0 +1,27 @@
+[
+  {
+    "id": 1,
+    "name": "Next.js",
+    "slug": "next.js"
+  },
+  {
+    "id": 2,
+    "name": "FastAPI",
+    "slug": "fastapi"
+  },
+  {
+    "id": 3,
+    "name": "SQLModel",
+    "slug": "sqlmodel"
+  },
+  {
+    "id": 4,
+    "name": "vue-pure-admin",
+    "slug": "vue-pure-admin"
+  },
+  {
+    "id": 5,
+    "name": "全栈",
+    "slug": "全栈"
+  }
+]
