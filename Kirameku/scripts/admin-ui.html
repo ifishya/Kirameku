@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FISH 后台</title>
+<style>
+  :root{
+    --bg:#0f1115; --panel:#161a21; --panel2:#1c212a; --line:#272e3a;
+    --text:#e7eaf1; --muted:#8891a3; --accent:#7c8cff; --accent2:#6ea8fe;
+    --ok:#3ecf8e; --warn:#f0b429; --danger:#f2607a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:var(--bg); color:var(--text);
+    font:14px/1.6 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;
+  }
+  a{color:var(--accent2);text-decoration:none}
+  header{
+    display:flex;align-items:center;gap:18px;padding:12px 20px;
+    background:var(--panel);border-bottom:1px solid var(--line);
+    position:sticky;top:0;z-index:10;flex-wrap:wrap;
+  }
+  .brand{display:flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.5px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent)}
+  nav{display:flex;gap:4px;background:var(--panel2);padding:3px;border-radius:9px}
+  nav button{
+    border:0;background:transparent;color:var(--muted);padding:6px 16px;
+    border-radius:7px;cursor:pointer;font:inherit;
+  }
+  nav button.on{background:var(--accent);color:#fff;font-weight:600}
+  .grow{flex:1}
+  .right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .status{font-size:12px;color:var(--muted)}
+  button,.btn{
+    font:inherit;cursor:pointer;border-radius:8px;padding:7px 14px;
+    border:1px solid var(--line);background:var(--panel2);color:var(--text);
+    transition:.15s;white-space:nowrap;
+  }
+  button:hover{border-color:#3a4456;background:#222834}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover{background:#8f9dff;border-color:#8f9dff}
+  button.ghost{background:transparent}
+  button.danger{color:var(--danger);border-color:#3a2730}
+  button.danger:hover{background:#2a1c22;border-color:var(--danger)}
+  button:disabled{opacity:.5;cursor:default}
+  main{padding:20px;max-width:1400px;margin:0 auto}
+  .bar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .muted{color:var(--muted)}
+  .sm{font-size:12px}
+  input,textarea,select{
+    font:inherit;color:var(--text);background:#11151b;border:1px solid var(--line);
+    border-radius:8px;padding:8px 11px;width:100%;outline:none;transition:.15s;
+  }
+  input:focus,textarea:focus,select:focus{border-color:var(--accent);background:#131922}
+  textarea{resize:vertical;line-height:1.7}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:12px}
+  label > *{margin-top:5px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:0 16px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{
+    text-align:left;font-weight:500;color:var(--muted);font-size:12px;
+    padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  td{padding:10px;border-bottom:1px solid #1d232c;vertical-align:middle}
+  tbody tr:hover{background:#141922}
+  .chip{
+    display:inline-block;padding:1px 8px;border-radius:20px;font-size:11px;
+    background:#222a37;color:var(--muted);white-space:nowrap;
+  }
+  .chip.ok{background:rgba(62,207,142,.12);color:var(--ok)}
+  .chip.draft{background:rgba(240,180,41,.12);color:var(--warn)}
+  .chip.pin{background:rgba(124,140,255,.14);color:var(--accent)}
+  .actions{display:flex;gap:6px;justify-content:flex-end}
+  .actions button{padding:4px 10px;font-size:12px}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:12px;
+    padding:16px;margin-bottom:14px;
+  }
+  .card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .card-h input{font-weight:600}
+  .photo-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px}
+  .photo-row button{padding:0 12px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+  @media(max-width:1000px){.split{grid-template-columns:1fr}}
+  textarea.md{min-height:520px;font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:13px}
+  .preview{
+    border:1px solid var(--line);border-radius:8px;padding:16px 20px;
+    min-height:520px;max-height:70vh;overflow:auto;background:#11151b;
+  }
+  .preview h1,.preview h2,.preview h3{margin:1.2em 0 .5em;line-height:1.35}
+  .preview h1{font-size:1.5em}.preview h2{font-size:1.25em}.preview h3{font-size:1.1em}
+  .preview p{margin:.7em 0}
+  .preview code{background:#1c2330;padding:1px 5px;border-radius:4px;font-size:.9em}
+  .preview pre{background:#0c1016;border:1px solid var(--line);padding:12px;border-radius:8px;overflow:auto}
+  .preview pre code{background:none;padding:0}
+  .preview table{border-collapse:collapse;margin:1em 0}
+  .preview th,.preview td{border:1px solid var(--line);padding:6px 10px}
+  .preview img{max-width:100%;border-radius:8px}
+  .preview blockquote{border-left:3px solid var(--accent);margin:1em 0;padding:.2em 0 .2em 14px;color:var(--muted)}
+  .empty{text-align:center;color:var(--muted);padding:60px 0}
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);
+    background:#1e2632;border:1px solid var(--line);border-radius:10px;
+    padding:10px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:99;
+    max-width:70vw;font-size:13px;
+  }
+  #toast.on{opacity:1;transform:translate(-50%,0)}
+  #toast.err{border-color:var(--danger);color:var(--danger)}
+  #toast.ok{border-color:var(--ok)}
+  #log{
+    font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--muted);
+    background:#0c1016;border:1px solid var(--line);border-radius:8px;
+    padding:8px 12px;margin-bottom:14px;display:none;white-space:pre-wrap;
+  }
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span>FISH 后台</div>
+  <nav id="tabs">
+    <button data-view="posts" class="on">文章</button>
+    <button data-view="albums">相册</button>
+    <button data-view="moments">说说</button>
+  </nav>
+  <div class="grow"></div>
+  <div class="right">
+    <span class="status" id="status"></span>
+    <span class="status" id="repoinfo"></span>
+    <button class="ghost" id="btn-rebuild">重建 data.json</button>
+    <button class="primary" id="btn-publish">发布到 GitHub</button>
+    <a class="btn" href="https://k.ifish.dpdns.org/" target="_blank" rel="noopener">打开站点</a>
+  </div>
+</header>
+<main>
+  <div id="log"></div>
+  <div id="main"></div>
+</main>
+<div id="toast"></div>
+
+<script src="/marked.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const S = {
+  view: "posts",
+  posts: [],
+  albums: [],
+  moments: [],
+  editPost: null,
+  q: "",
+  busy: false,
+};
+
+/* ---------- 基础设施 ---------- */
+
+function toast(msg, kind) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.className = "on " + (kind || "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => { el.className = ""; }, kind === "err" ? 6000 : 2600);
+}
+
+function showLog(text) {
+  const el = $("#log");
+  if (!text) { el.style.display = "none"; el.textContent = ""; return; }
+  el.style.display = "block";
+  el.textContent = text;
+}
+
+async function api(path, method, body) {
+  const res = await fetch(path, {
+    method: method || "GET",
+    headers: body ? { "content-type": "application/json" } : undefined,
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  let data;
+  try { data = await res.json(); } catch { data = { ok: false, error: "响应不是 JSON" }; }
+  if (!res.ok || data.ok === false) throw new Error(data.error || "请求失败 " + res.status);
+  return data;
+}
+
+async function load() {
+  try {
+    const st = await api("/api/state");
+    S.posts = st.posts || [];
+    S.albums = st.albums || [];
+    S.moments = st.moments || [];
+    $("#status").textContent = S.posts.length + " 篇 · " + S.albums.length + " 相册 · " + S.moments.length + " 说说";
+    render();
+  } catch (e) {
+    toast("读取失败：" + e.message, "err");
+  }
+}
+
+function busy(on) {
+  S.busy = on;
+  document.querySelectorAll("button").forEach((b) => { if (b.dataset.nolock === undefined) b.disabled = on; });
+}
+
+function afterWrite(r, okMsg) {
+  showLog(r.log || "");
+  if (r.ok === false) toast(okMsg + "，但重新生成 data.json 失败，看下面日志", "err");
+  else toast(okMsg, "ok");
+  return load();
+}
+
+/* ---------- 路由 ---------- */
+
+document.querySelectorAll("#tabs button").forEach((b) => {
+  b.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach((x) => x.classList.toggle("on", x === b));
+    S.view = b.dataset.view;
+    S.editPost = null;
+    render();
+  };
+});
+
+function render() {
+  const m = $("#main");
+  if (S.view === "posts") m.innerHTML = S.editPost ? viewPostEditor() : viewPosts();
+  else if (S.view === "albums") m.innerHTML = viewAlbums();
+  else m.innerHTML = viewMoments();
+
+  if (S.view === "posts") {
+    if (S.editPost) bindPostEditor();
+    else {
+      const q = $("#q");
+      if (q) q.oninput = () => { S.q = q.value; render(); const n = $("#q"); if (n) { n.focus(); n.setSelectionRange(9999, 9999); } };
+    }
+  }
+}
+
+/* ---------- 文章列表 ---------- */
+
+function viewPosts() {
+  const kw = S.q.trim().toLowerCase();
+  const rows = S.posts.filter((p) =>
+    !kw || (p.title + " " + p.category + " " + p.tags.join(" ") + " " + p.slug).toLowerCase().includes(kw)
+  );
+  const body = rows.length
+    ? rows.map((p) => {
+        const i = S.posts.indexOf(p);
+        return `<tr>
+          <td><strong>${esc(p.title || "(无标题)")}</strong>${p.is_pinned ? ' <span class="chip pin">置顶</span>' : ""}
+              <div class="muted sm">${esc(p.slug)}.md</div></td>
+          <td>${p.category ? `<span class="chip">${esc(p.category)}</span>` : '<span class="muted">—</span>'}</td>
+          <td><span class="chip ${p.status === "draft" ? "draft" : "ok"}">${esc(p.status)}</span></td>
+          <td class="muted sm">${esc((p.published_at || "").replace("T", " ").slice(0, 16))}</td>
+          <td class="muted sm">${esc(p.tags.join(", ")) || "—"}</td>
+          <td><div class="actions">
+            <button onclick="editPost(${i})">编辑</button>
+            <button class="danger" onclick="delPost(${i})">删除</button>
+          </div></td>
+        </tr>`;
+      }).join("")
+    : `<tr><td colspan="6"><div class="empty">还没有文章，点右上角「+ 新建文章」开始</div></td></tr>`;
+
+  return `<div class="bar">
+      <button class="primary" onclick="newPost()">+ 新建文章</button>
+      <input id="q" placeholder="搜索标题 / 分类 / 标签" value="${esc(S.q)}" style="max-width:280px">
+      <span class="muted sm">共 ${rows.length} 篇</span>
+    </div>
+    <div class="card" style="padding:4px 8px"><table>
+      <thead><tr><th>标题</th><th>分类</th><th>状态</th><th>发布时间</th><th>标签</th><th></th></tr></thead>
+      <tbody>${body}</tbody>
+    </table></div>`;
+}
+
+/* ---------- 文章编辑 ---------- */
+
+function viewPostEditor() {
+  const p = S.editPost;
+  const isNew = !p.file;
+  return `<div class="bar">
+      <button onclick="cancelPost()">← 返回列表</button>
+      <span class="muted sm">${isNew ? "新建文章" : "编辑 " + esc(p.file)}</span>
+      <div class="grow"></div>
+      <button class="ghost" onclick="togglePreview()">预览</button>
+      <button class="ghost" onclick="delPost(-1)" id="btn-del">删除</button>
+      <button class="primary" onclick="savePost()">保存 (Ctrl+S)</button>
+    </div>
+    <div class="grid">
+      <label>标题<input id="f-title" value="${esc(p.title)}"></label>
+      <label>文件名 (slug)<input id="f-slug" value="${esc(p.slug)}" placeholder="英文或中文，别带空格"></label>
+      <label>分类<input id="f-category" value="${esc(p.category)}" placeholder="技术 / 生活 …"></label>
+      <label>标签 (逗号分隔)<input id="f-tags" value="${esc(p.tags.join(", "))}"></label>
+      <label>封面 URL<input id="f-cover" value="${esc(p.cover)}" placeholder="/images/1.webp"></label>
+      <label>发布时间<input type="datetime-local" id="f-published" value="${esc((p.published_at || "").slice(0, 16))}"></label>
+      <label>状态<select id="f-status">
+        <option value="published">published（公开）</option>
+        <option value="draft">draft（草稿）</option>
+      </select></label>
+      <label>置顶<input type="checkbox" id="f-pinned" style="width:auto" ${p.is_pinned ? "checked" : ""}></label>
+    </div>
+    <label>摘要<textarea id="f-description" rows="2">${esc(p.description)}</textarea></label>
+    <div class="split">
+      <div><label>正文 Markdown<textarea id="f-content" class="md">${esc(p.content)}</textarea></label></div>
+      <div style="margin-bottom:12px"><div class="muted sm" style="margin-bottom:5px">预览</div><div class="preview hidden" id="preview"></div></div>
+    </div>`;
+}
+
+function bindPostEditor() {
+  $("#f-status").value = S.editPost.status === "draft" ? "draft" : "published";
+  $("#preview").style.display = "none";
+  $("#f-content").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); savePost(); }
+  });
+}
+
+function togglePreview() {
+  const box = $("#preview");
+  if (!box.classList.contains("hidden")) { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const md = $("#f-content").value;
+  box.innerHTML = window.marked ? window.marked.parse(md) : "<p>预览不可用</p>";
+}
+
+function newPost() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  S.editPost = {
+    file: "", slug: "", title: "", description: "", cover: "", category: "",
+    tags: [], status: "published", is_pinned: false, published_at: now, content: "",
+  };
+  render();
+}
+
+function editPost(i) { S.editPost = { ...S.posts[i], tags: [...S.posts[i].tags] }; render(); }
+
+function cancelPost() { S.editPost = null; render(); }
+
+async function savePost() {
+  if (S.busy) return;
+  const p = S.editPost;
+  const payload = {
+    file: p.file,
+    title: $("#f-title").value.trim(),
+    slug: $("#f-slug").value.trim(),
+    category: $("#f-category").value.trim(),
+    tags: $("#f-tags").value.split(",").map((s) => s.trim()).filter(Boolean),
+    cover: $("#f-cover").value.trim(),
+    published_at: $("#f-published").value ? ($("#f-published").value.length === 16 ? $("#f-published").value + ":00" : $("#f-published").value) : "",
+    status: $("#f-status").value,
+    is_pinned: $("#f-pinned").checked,
+    description: $("#f-description").value.trim(),
+    content: $("#f-content").value,
+  };
+  if (!payload.title) return toast("标题不能为空", "err");
+  if (!payload.slug) payload.slug = payload.title;
+  busy(true);
+  try {
+    const r = await api("/api/post", "POST", payload);
+    S.editPost = null;
+    await afterWrite(r, "已保存 " + r.file);
+  } catch (e) { toast("保存失败：" + e.message, "err"); }
+  busy(false);
+}
+
+async function delPost(i) {
+  const p = i >= 0 ? S.posts[i] : S.editPost;
+  if (!p || !p.file) { toast("这是一篇还没保存的文章", "err"); return; }
+  if (!confirm(`确定删除「${p.title || p.file}」？\n文件 content/posts/${p.file} 会被删掉。`)) return;
+  busy(true);
+  try {
+    const r = await api("/api/post?file=" + encodeURIComponent(p.file), "DELETE");
+    S.editPost = null;
+    await afterWrite(r, "已删除 " + p.file);
+  } catch (e) { toast("删除失败：" + e.message, "err"); }
+  busy(false);
+}
+
+/* ---------- 相册 ---------- */
+
+function viewAlbums() {
+  const total = S.albums.reduce((n, a) => n + (a.photos || []).length, 0);
+  const cards = S.albums.map((a, ai) => {
+    const rows = (a.photos || []).map((ph, pi) => `<div class="photo-row">
+        <input data-a="${ai}" data-p="${pi}" data-f="url" value="${esc(ph.url)}" placeholder="图片地址 /images/x.webp">
+        <input data-a="${ai}" data-p="${pi}" data-f="caption" value="${esc(ph.caption)}" placeholder="说明（可选）">
+        <button class="danger" onclick="delPhoto(${ai},${pi})">×</button>
+      </div>`).join("");
+    return `<div class="card">
+      <div class="card-h">
+        <input data-a="${ai}" data-f="title" value="${esc(a.title)}" placeholder="相册标题">
+        <button class="danger" onclick="delAlbum(${ai})">删除相册</button>
+      </div>
+      <div class="grid">
+        <label>描述<input data-a="${ai}" data-f="description" value="${esc(a.description)}"></label>
+        <label>日期<input data-a="${ai}" data-f="date" value="${esc(a.date)}" placeholder="2026.03"></label>
+        <label>封面 URL<input data-a="${ai}" data-f="cover" value="${esc(a.cover)}" placeholder="留空自动用第一张"></label>
+      </div>
+      <div class="muted sm" style="margin-bottom:8px">照片 ${(a.photos || []).length} 张</div>
+      ${rows}
+      <button class="ghost" onclick="addPhoto(${ai})" style="margin-top:6px">+ 加一张照片</button>
+    </div>`;
+  }).join("");
+
+  return `<div class="bar">
+      <button class="primary" onclick="addAlbum()">+ 新增相册</button>
+      <button onclick="saveAlbums()">保存相册</button>
+      <span class="muted sm">${S.albums.length} 个相册 · ${total} 张照片</span>
+    </div>
+    <div class="muted sm" style="margin-bottom:12px">提示：图片放 <code>public/images/</code> 下，写 <code>/images/文件名.webp</code>；外链直接贴 https 地址。</div>
+    ${cards || '<div class="empty">还没有相册，点「+ 新增相册」</div>'}`;
+}
+
+document.addEventListener("input", (e) => {
+  const t = e.target;
+  if (t.dataset && t.dataset.a !== undefined && t.dataset.f) {
+    const a = S.albums[+t.dataset.a];
+    if (!a) return;
+    if (t.dataset.p !== undefined) {
+      const ph = a.photos[+t.dataset.p];
+      if (ph) ph[t.dataset.f] = t.value;
+    } else {
+      a[t.dataset.f] = t.value;
+    }
+    return;
+  }
+  if (t.dataset && t.dataset.m !== undefined && t.dataset.f) {
+    const m = S.moments[+t.dataset.m];
+    if (!m) return;
+    if (t.dataset.f === "images") m.images = t.value.split(",").map((s) => s.trim()).filter(Boolean);
+    else if (t.dataset.f === "likes") m.likes = Number(t.value) || 0;
+    else m[t.dataset.f] = t.value;
+  }
+});
+
+function addAlbum() { S.albums.unshift({ id: "", title: "", description: "", cover: "", date: "", photos: [] }); render(); }
+function delAlbum(i) { if (!confirm("删除这个相册？（保存后才生效）")) return; S.albums.splice(i, 1); render(); }
+function addPhoto(i) { S.albums[i].photos = S.albums[i].photos || []; S.albums[i].photos.push({ url: "", caption: "" }); render(); }
+function delPhoto(i, j) { S.albums[i].photos.splice(j, 1); render(); }
+
+async function saveAlbums() {
+  if (S.busy) return;
+  busy(true);
+  try {
+    const r = await api("/api/albums", "POST", { albums: S.albums });
+    await afterWrite(r, "相册已保存（" + r.count + " 个）");
+  } catch (e) { toast("保存失败：" + e.message, "err"); }
+  busy(false);
+}
+
+/* ---------- 说说 ---------- */
+
+function viewMoments() {
+  const cards = S.moments.map((m, i) => `<div class="card">
+      <div class="card-h">
+        <span class="muted sm">#${esc(m.id)}</span>
+        <input type="datetime-local" data-m="${i}" data-f="created_at" value="${esc((m.created_at || "").slice(0, 16))}" style="max-width:220px">
+        <div class="grow"></div>
+        <button class="danger" onclick="delMoment(${i})">删除</button>
+      </div>
+      <label>内容<textarea data-m="${i}" data-f="content" rows="3">${esc(m.content)}</textarea></label>
+      <div class="grid">
+        <label>图片 (逗号分隔)<input data-m="${i}" data-f="images" value="${esc((m.images || []).join(", "))}" placeholder="/images/1.webp, /images/42.webp"></label>
+        <label>心情<input data-m="${i}" data-f="mood" value="${esc(m.mood)}" placeholder="开心 / 🌶️"></label>
+        <label>点赞数<input type="number" data-m="${i}" data-f="likes" value="${m.likes || 0}"></label>
+      </div>
+    </div>`).join("");
+
+  return `<div class="bar">
+      <button class="primary" onclick="addMoment()">+ 写一条</button>
+      <button onclick="saveMoments()">保存说说</button>
+      <span class="muted sm">${S.moments.length} 条</span>
+    </div>
+    ${cards || '<div class="empty">还没有说说</div>'}`;
+}
+
+function addMoment() {
+  const d = new Date();
+  const pad = (n) => String(n).padStart(2, "0");
+  const now = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  const next = String(S.moments.reduce((n, m) => Math.max(n, Number(m.id) || 0), 0) + 1);
+  S.moments.unshift({ id: next, content: "", images: [], mood: "", likes: 0, created_at: now });
+  render();
+}
+function delMoment(i) { if (!confirm("删除这条说说？（保存后才生效）")) return; S.moments.splice(i, 1); render(); }
+
+async function saveMoments() {
+  if (S.busy) return;
+  const payload = S.moments.map((m) => ({
+    ...m,
+    created_at: m.created_at && m.created_at.length === 16 ? m.created_at + ":00" : m.created_at,
+  }));
+  busy(true);
+  try {
+    const r = await api("/api/moments", "POST", { moments: payload });
+    await afterWrite(r, "说说已保存（" + r.count + " 条）");
+  } catch (e) { toast("保存失败：" + e.message, "err"); }
+  busy(false);
+}
+
+/* ---------- 重建 / 发布 ---------- */
+
+$("#btn-rebuild").onclick = async () => {
+  busy(true);
+  try {
+    const r = await api("/api/rebuild", "POST");
+    showLog(r.log || "");
+    toast(r.ok ? "data.json 已重新生成" : "生成失败，看日志", r.ok ? "ok" : "err");
+  } catch (e) { toast("失败：" + e.message, "err"); }
+  busy(false);
+};
+
+$("#btn-publish").onclick = async () => {
+  if (S.busy) return;
+  if (!confirm("把 content/ 和 data/ 的改动推送到 GitHub？\n\n推送后 Cloudflare 会重新构建，1~3 分钟后线上生效。")) return;
+  busy(true);
+  showLog("正在推送…");
+  try {
+    const r = await api("/api/publish", "POST");
+    showLog(r.log || "");
+    toast("已推送 " + (r.pushed || []).length + " 个文件", "ok");
+  } catch (e) {
+    showLog(e.message);
+    toast("发布失败", "err");
+  }
+  busy(false);
+};
+
+api("/api/publish-info")
+  .then((info) => {
+    const el = $("#repoinfo");
+    el.textContent = (info.repo || "?") + " · " + (info.branch || "?");
+    if (!info.hasToken) {
+      el.textContent += " · 未配置 token";
+      el.style.color = "var(--danger)";
+      el.title = "发布需要 GitHub token，见 README 说明";
+    } else {
+      el.title = "发布目标：" + (info.remote || "");
+    }
+  })
+  .catch(() => {});
+
+load();
+</script>
+</body>
+</html>
