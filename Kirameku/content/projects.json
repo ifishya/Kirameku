@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "name": "Kirameku 博客",
+    "slug": "kirameku-blog",
+    "description": "本站。Next.js 16 + React 19 + Tailwind 4，纯静态导出，跑在 Cloudflare Workers 上。",
+    "long_description": "从作者的 Kirameku 模板整体搬过来，把原来要调 FastAPI 的接口全部改成构建期生成的 data.json，所以没有后端也能跑。评论、留言这类必须服务端的能力暂时关闭。",
+    "cover_image": "/images/1.webp",
+    "tech_stack": ["Next.js 16", "React 19", "Tailwind 4", "Cloudflare Workers"],
+    "link_github": "https://github.com/ifishya/Kirameku",
+    "link_gitee": "",
+    "link_live": "https://k.ifish.dpdns.org",
+    "link_docs": "",
+    "status": "maintaining",
+    "status_label": "维护中",
+    "is_featured": true,
+    "sort": 1,
+    "created_at": "2026-05-15T12:00:00"
+  },
+  {
+    "id": 2,
+    "name": "Firefly 相册站",
+    "slug": "firefly-gallery",
+    "description": "基于 Astro + Svelte 5 的个人相册与博客，带照片墙和端到端加密画廊。",
+    "long_description": "照片墙用了毛玻璃瀑布流，加密画廊在浏览器里解密，服务端拿不到原图。",
+    "cover_image": "/images/42.webp",
+    "tech_stack": ["Astro", "Svelte 5", "Tailwind 4"],
+    "link_github": "https://github.com/ifishya",
+    "link_gitee": "",
+    "link_live": "https://ifish.dpdns.org",
+    "link_docs": "",
+    "status": "developing",
+    "status_label": "开发中",
+    "is_featured": true,
+    "sort": 2,
+    "created_at": "2026-05-20T10:00:00"
+  }
+]
