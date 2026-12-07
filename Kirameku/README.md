@@ -3,6 +3,9 @@
 个站，Next.js 16（App Router）+ React 19 + Tailwind 4，**纯静态导出**，部署在 Cloudflare Workers 静态资源上。
 线上地址：<https://k.ifish.dpdns.org>
 
+前台是作者 [Xinghongia/Kirameku](https://github.com/Xinghongia/Kirameku) 的原版，只把「运行时调接口」改成了「构建期读 `public/data.json`」。
+后台就是作者那套 **vue-pure-admin**，在本地跑，接口换成本地读写 markdown / JSON。
+
 ---
 
 ## 本地运行
@@ -12,45 +15,81 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-`npm run dev` 之前会自动跑 `scripts/build-data.mjs`，把 markdown 和 data/*.json 编译成 `public/data.json`。
+`npm run dev` 之前会自动跑 `scripts/build-data.mjs`，把 markdown 和 `content/*.json`、`data/*.json` 编译成 `public/data.json`。
+
+> 国内网络下 `npm run build` 可能卡在 `next/font/google`（要连 fonts.googleapis.com）。
+> 部署走 Cloudflare 构建，不受影响；本地想看构建结果就挂个代理。
 
 ## 后台管理
 
 ```bash
-npm run admin        # http://127.0.0.1:4322
+npm run admin        # http://127.0.0.1:4322  → 自动跳到 /admin/
 ```
 
-零新增依赖的本地后台，只监听 `127.0.0.1`，不对外，也不需要数据库。
-可以改的东西：
+跑的是作者原版后台（`Kirameku-backend/admin`，vue-pure-admin v7），**左侧菜单和页面跟线上一模一样**：
 
-| 板块 | 改的地方 |
-|------|----------|
-| 文章 | `content/posts/*.md` |
-| 相册 | `data/albums.json`（第一次保存时自动生成，之后取代 `data/albums.ts`） |
-| 说说 | `data/moments.json`（同上，取代 `data/moments.ts`） |
+文章列表 / 分类 / 标签 / 评论 / 留言 / 说说 / 相册 / 项目 / 友链 / 站点配置 / 收藏夹 / 访客记录
 
-保存时自动重新生成 `public/data.json`。改完点 **发布到 GitHub** → 推送到
-`ifishya/Kirameku` → Cloudflare 自动重新构建，1~3 分钟后线上生效。
+登录：账号随便填，密码随便填，验证码照图里抄（纯前端校验，本地不验后端）。
 
-发布用的 GitHub token 会自动从 git 凭据管理器读取；读不到就先设环境变量：
+第一次用要先构建一次后台界面（`dist` 不进仓库）：
+
+```bash
+cd Kirameku-backend/admin
+pnpm install
+pnpm build
+```
+
+然后回到 `Kirameku/` 目录 `npm run admin`。
+
+### 改完之后怎么上线
+
+右下角 **发布到 GitHub** → 推 `content/` 和 `data/` → Cloudflare 自动重建，1~3 分钟后线上生效。
+
+发布用的 token 自动从 git 凭据管理器读取；读不到就先设环境变量：
 
 ```powershell
 $env:GITHUB_TOKEN = "ghp_xxx"
 npm run admin
 ```
 
-需要 Node 22+（构建脚本会直接 import `data/*.ts`，依赖 Node 的类型剥离）。
+### 数据存在哪
+
+后台调的所有接口都由 `scripts/admin-api.mjs` 接管，直接落到仓库文件里，没有数据库：
+
+| 后台页面 | 存到 |
+|----------|------|
+| 文章列表 / 分类 / 标签 | `content/posts/*.md` + `data/categories.json`、`data/tags.json` |
+| 相册管理 | `data/albums.json` |
+| 说说管理 | `data/moments.json` |
+| 项目管理 | `content/projects.json` |
+| 友链管理 | `content/friends.json` |
+| 收藏夹管理 | `content/bookmarks.json` |
+| 留言管理 | `content/messages.json` |
+| 评论管理 | `content/comments.json` |
+| 站点配置 | `content/site-config.json` |
+| 访客记录 | `data/visitors.json`（纯本地记录，线上不采集） |
+| 图片上传 | `public/images/` |
+
+第一次启动时，如果 `data/albums.json`、`data/moments.json` 不存在，会自动从 `data/albums.ts`、`data/moments.ts` 灌一份进去。
+
+需要 Node 22+（构建脚本直接 import `data/*.ts`，靠 Node 的类型剥离）。
 
 ## 内容结构
 
 ```
-content/posts/*.md     文章，YAML frontmatter：title / description / cover / category /
+content/posts/*.md     文章，YAML frontmatter：title / slug / description / cover / category /
                        tags / status / is_pinned / published_at
-data/albums.ts         相册的初始数据（后台保存后会改用 data/albums.json）
-data/moments.ts        说说的初始数据（同上）
-public/images/         图片放这里，前台用 /images/xxx.webp 引用
+content/*.json         项目、友链、收藏夹、留言、评论、站点配置
+data/*.json            相册、说说、分类、标签（后台维护）
+data/*.ts              上面几个的初始演示数据
+public/images/         图片，前台用 /images/xxx.webp 引用
+public/live2d/         看板娘资源和模型（作者原版，别删）
 public/data.json       构建产物，前端所有接口都从这一份读
 siteConfig.ts          站点标题、作者、社交链接、默认封面、网易云歌单 ID
+scripts/build-data.mjs 生成 public/data.json
+scripts/admin.mjs      后台服务器（静态托管 + 发布按钮）
+scripts/admin-api.mjs  后台接口
 ```
 
 ## 构建与部署
@@ -76,13 +115,15 @@ Cloudflare 侧的配置：
 
 ## 静态站的取舍
 
-因为没有任何后端，下面这些是**没有**的：
+前台只读构建期生成的 `public/data.json`，所以：
 
-- 评论、留言板、点赞 —— 前端只在内存里模拟，刷新就没了（以后要的话接 Waline，免费）
-- 访问统计
-- Live2D 看板娘（`components/widgets/Live2D.tsx` 恒返回 null）
-- 小说阅读（`/novel` 需要外部阅读服务，现在是空页）
-- `/feed` RSS（`app/feed/route.ts` 是动态路由，静态导出时不生成）
+- **评论、留言、点赞**：能显示已有内容，但在网页上发的新留言/新评论只存在内存里，刷新就没了。
+  要能真正提交，接 [Waline](https://waline.js.org/)（免费，十来分钟，需要个 LeanCloud 账号）。
+- **访客统计**：线上不采集，后台的「访客记录」是空的。
+- **Live2D 看板娘**：正常工作的，资源在 `public/live2d/`，由站点自己托管。
+- **小说 `/novel`**：作者的实现依赖外部阅读接口，静态站里是空页。
+- **`/feed` RSS**：`app/feed/route.ts` 是动态路由，静态导出不会生成；站内也没有入口链到它。
+- **站点配置**：后台能编辑 `content/site-config.json`，但前台目前没有读它（作者也是前端写死的）。
 
 `app/api/client.ts` 是唯一的接口层，所有请求都被它拦到 `public/data.json`。
 想以后接真后端，只需要改这一个文件。
