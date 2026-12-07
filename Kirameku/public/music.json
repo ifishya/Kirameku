@@ -18,6 +18,24 @@
     "lrcUrl": "/music/5235487.lrc"
   },
   {
+    "id": 2082229673,
+    "name": "答案",
+    "artist": "冒海飞 / 徐丽东",
+    "album": "音乐剧《嫌疑人X的献身》同名OST",
+    "src": "https://music.163.com/song/media/outer/url?id=2082229673.mp3",
+    "cover": "/music/2082229673.jpg",
+    "lrcUrl": "/music/2082229673.lrc"
+  },
+  {
+    "id": 101820,
+    "name": "等你的季节",
+    "artist": "刘诗诗",
+    "album": "步步惊心 主题曲原声",
+    "src": "https://music.163.com/song/media/outer/url?id=101820.mp3",
+    "cover": "/music/101820.jpg",
+    "lrcUrl": "/music/101820.lrc"
+  },
+  {
     "id": 1403318151,
     "name": "把回忆拼好给你",
     "artist": "王贰浪",
