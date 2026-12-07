@@ -9,6 +9,7 @@
                     "start":  "next start",
                     "lint":  "eslint",
                     "build:data":  "node scripts/build-data.mjs",
+                    "admin":  "node scripts/admin.mjs",
                     "predev":  "node scripts/build-data.mjs"
                 },
     "dependencies":  {
