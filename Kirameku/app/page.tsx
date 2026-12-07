@@ -1,34 +1,29 @@
+import fs from "fs";
+import path from "path";
 import HomeClient from "./HomeClient";
 
-const API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-
-async function fetchProfileData() {
+/** 构建期直接读 public/data.json（由 scripts/build-data.mjs 生成），不再请求后端 */
+function readBundle(): Record<string, any> {
   try {
-    const [postsRes, chattersRes, albums] = await Promise.all([
-      fetch(`${API}/api/posts/count?status=published`, { next: { revalidate: 60 } }).then((r) => r.json()),
-      fetch(`${API}/api/chatters/count?status=published`, { next: { revalidate: 60 } }).then((r) => r.json()),
-      fetch(`${API}/api/albums`, { next: { revalidate: 60 } }).then((r) => r.json()),
-    ]);
-    return {
-      postCount: postsRes.count ?? 0,
-      chatterCount: chattersRes.count ?? 0,
-      photoCount: Array.isArray(albums)
-        ? albums.reduce((acc: number, a: { photo_count?: number }) => acc + (a.photo_count ?? 0), 0)
-        : 0,
-    };
+    return JSON.parse(
+      fs.readFileSync(path.join(process.cwd(), "public", "data.json"), "utf8")
+    );
   } catch {
-    return { postCount: 0, chatterCount: 0, photoCount: 0 };
+    return {};
   }
 }
 
-export default async function Home() {
-  const { postCount, chatterCount, photoCount } = await fetchProfileData();
+export default function Home() {
+  const bundle = readBundle();
+  const posts: any[] = bundle.posts || [];
+  const chatters: any[] = bundle.chatters || [];
+  const photos: any[] = bundle.photos || [];
 
   return (
     <HomeClient
-      postCount={postCount}
-      chatterCount={chatterCount}
-      photoCount={photoCount}
+      postCount={posts.filter((p) => p.status === "published").length}
+      chatterCount={chatters.filter((c) => c.status !== "draft").length}
+      photoCount={photos.length}
     />
   );
 }
