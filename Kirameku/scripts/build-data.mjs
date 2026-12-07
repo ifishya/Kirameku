@@ -1,0 +1,211 @@
+// 把仓库里的 markdown / data/*.ts 编译成一份前端直接读的 data.json
+// 用法：node scripts/build-data.mjs
+import fs from "node:fs";
+import path from "node:path";
+import matter from "gray-matter";
+
+const root = process.cwd();
+const outFile = path.join(root, "public", "data.json");
+
+const read = (rel) => fs.readFileSync(path.join(root, rel), "utf8");
+const exists = (rel) => fs.existsSync(path.join(root, rel));
+
+/* ---------------- 文章：content/posts/*.md ---------------- */
+
+function readPosts() {
+	const dir = path.join(root, "content", "posts");
+	if (!fs.existsSync(dir)) return [];
+
+	const files = fs
+		.readdirSync(dir)
+		.filter((f) => f.endsWith(".md") || f.endsWith(".mdx"));
+
+	const posts = files.map((file) => {
+		const raw = fs.readFileSync(path.join(dir, file), "utf8");
+		const { data, content } = matter(raw);
+		const slug = data.slug || file.replace(/\.mdx?$/, "");
+		const body = content.trim();
+		const words = body.replace(/\s/g, "").length;
+		const published = data.published_at || data.date || "2026-01-01T00:00:00";
+
+		return {
+			slug,
+			title: data.title || slug,
+			description: data.description || "",
+			cover: data.cover || "",
+			category: data.category || "",
+			tags: Array.isArray(data.tags) ? data.tags : [],
+			status: data.status || "published",
+			is_pinned: Boolean(data.is_pinned),
+			views: Number(data.views) || 0,
+			likes: Number(data.likes) || 0,
+			word_count: words,
+			reading_time: Math.max(1, Math.round(words / 400)),
+			published_at: published,
+			created_at: data.created_at || published,
+			updated_at: data.updated_at || published,
+			content: body,
+		};
+	});
+
+	// 新的在前，id 按这个顺序编号
+	posts.sort((a, b) => new Date(b.published_at) - new Date(a.published_at));
+	return posts.map((p, i) => ({ id: i + 1, ...p }));
+}
+
+/* ---------------- 分类：从文章里汇总 ---------------- */
+
+function buildCategories(posts) {
+	const map = new Map();
+	for (const post of posts) {
+		if (!post.category) continue;
+		const slug = post.category;
+		if (!map.has(slug)) {
+			map.set(slug, {
+				id: map.size + 1,
+				name: post.category,
+				slug,
+				description: "",
+				sort: map.size,
+				post_count: 0,
+			});
+		}
+		map.get(slug).post_count += 1;
+	}
+	return [...map.values()];
+}
+
+/* ---------------- 相册 / 照片：data/albums.ts ---------------- */
+
+async function readAlbums() {
+	if (!exists("data/albums.ts")) return { albums: [], photos: [] };
+	const { albums = [] } = await import("../data/albums.ts");
+
+	let photoId = 0;
+	const photos = [];
+	const out = albums.map((album, index) => {
+		const albumId = index + 1;
+		for (const photo of album.photos || []) {
+			photoId += 1;
+			photos.push({
+				id: photoId,
+				album_id: albumId,
+				url: photo.url,
+				caption: photo.caption || "",
+				orientation: "landscape",
+				sort: photoId,
+				created_at: album.date || "",
+			});
+		}
+		return {
+			id: albumId,
+			title: album.title,
+			description: album.description || "",
+			cover: album.cover || (album.photos?.[0]?.url ?? ""),
+			photo_count: (album.photos || []).length,
+			sort: index,
+			created_at: album.date || "",
+			updated_at: album.date || "",
+		};
+	});
+
+	return { albums: out, photos };
+}
+
+/* ---------------- 说说：data/moments.ts ---------------- */
+
+async function readChatters() {
+	if (!exists("data/moments.ts")) return [];
+	const { momentsData = [] } = await import("../data/moments.ts");
+
+	return momentsData
+		.map((m, i) => ({
+			id: Number(m.id) || i + 1,
+			content: m.content,
+			images: m.images || [],
+			mood: m.mood || "",
+			likes: Number(m.likes) || 0,
+			comments_count: 0,
+			status: "published",
+			created_at: m.created_at,
+			updated_at: m.created_at,
+		}))
+		.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+}
+
+/* ---------------- 其它：可选 JSON 文件 ---------------- */
+
+function readJson(rel, fallback) {
+	const file = path.join(root, rel);
+	if (!fs.existsSync(file)) return fallback;
+	try {
+		return JSON.parse(fs.readFileSync(file, "utf8"));
+	} catch {
+		return fallback;
+	}
+}
+
+/* ---------------- 汇总 ---------------- */
+
+const posts = readPosts();
+const { albums, photos } = await readAlbums();
+const chatters = await readChatters();
+
+const data = {
+	generatedAt: new Date().toISOString(),
+	posts,
+	categories: buildCategories(posts),
+	albums,
+	photos,
+	chatters,
+	// 下面这些以后由本地后台生成
+	chatterComments: readJson("content/chatter-comments.json", {}),
+	comments: readJson("content/comments.json", {}),
+	messages: readJson("content/messages.json", []),
+	projects: readJson("content/projects.json", []),
+	friendLinks: readJson("content/friends.json", []),
+	bookmarkCategories: readJson("content/bookmarks.json", []),
+	siteConfig: readJson("content/site-config.json", []),
+};
+
+fs.mkdirSync(path.dirname(outFile), { recursive: true });
+fs.writeFileSync(outFile, JSON.stringify(data), "utf8");
+
+const size = (fs.statSync(outFile).size / 1024).toFixed(1);
+console.log(
+	`[data] 文章 ${posts.length} · 分类 ${data.categories.length} · 相册 ${albums.length} · 照片 ${photos.length} · 说说 ${chatters.length}  →  public/data.json (${size} KB)`,
+);
+
+/* ---------------- 歌单：构建时从网易云拉一次 ---------------- */
+
+async function buildMusic() {
+	const musicFile = path.join(root, "public", "music.json");
+	let playlistId = "";
+	try {
+		const raw = fs.readFileSync(path.join(root, "siteConfig.ts"), "utf8");
+		playlistId = /cloudMusicPlaylistId:\s*"([^"]+)"/.exec(raw)?.[1] || "";
+	} catch {
+		/* ignore */
+	}
+
+	if (!playlistId) {
+		fs.writeFileSync(musicFile, "[]", "utf8");
+		console.log("[music] 没有配置歌单 ID，写入空列表");
+		return;
+	}
+
+	try {
+		const { default: Meting } = await import("@meting/core");
+		const meting = new Meting("netease");
+		meting.format(true);
+		const result = await meting.playlist(String(playlistId));
+		const songs = JSON.parse(result);
+		fs.writeFileSync(musicFile, JSON.stringify(songs), "utf8");
+		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首`);
+	} catch (error) {
+		fs.writeFileSync(musicFile, "[]", "utf8");
+		console.log(`[music] 拉取失败（${error?.message || error}），写入空列表`);
+	}
+}
+
+await buildMusic();
