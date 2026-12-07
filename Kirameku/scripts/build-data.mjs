@@ -231,27 +231,6 @@ console.log(
 
 /* ---------------- 歌单：构建时从网易云拉一次 ---------------- */
 
-/** 探测歌曲是否可播（版权受限的歌会 404） */
-async function probeAudio(url) {
-	try {
-		const controller = new AbortController();
-		const timer = setTimeout(() => controller.abort(), 5000);
-		const res = await fetch(url, {
-			redirect: "follow",
-			headers: { range: "bytes=0-0" },
-			signal: controller.signal,
-		});
-		clearTimeout(timer);
-		const type = res.headers.get("content-type") || "";
-		res.body?.cancel?.();
-		if (res.status === 404 || res.status === 403) return false;
-		return !type || /audio|octet-stream/.test(type);
-	} catch {
-		// 网络抖动时保留这首歌，别因为一次探测把整张歌单丢掉
-		return true;
-	}
-}
-
 /** 从歌曲详情拿专辑封面（meting 的 pic() 给的地址会 404） */
 async function neteaseCoverUrl(id) {
 	try {
@@ -295,18 +274,12 @@ async function buildMusic() {
 		fs.mkdirSync(lrcDir, { recursive: true });
 
 		const songs = [];
-		let skipped = 0;
 		for (const item of list) {
 			const id = item.url_id || item.id;
 			if (!id) continue;
 
-			// 官方 outer 直链，不签名不过期；VIP/版权歌会 404
+			// 官方 outer 直链，不签名不过期；版权受限的歌由前端 onError 自动跳过
 			const src = `https://music.163.com/song/media/outer/url?id=${id}.mp3`;
-			if (!(await probeAudio(src))) {
-				skipped += 1;
-				console.log(`[music] 跳过（版权受限）${item.name}`);
-				continue;
-			}
 
 			// 封面：构建期下载到本地，避免 CDN 防盗链/失效
 			let cover = "";
@@ -356,7 +329,7 @@ async function buildMusic() {
 		}
 
 		fs.writeFileSync(musicFile, JSON.stringify(songs, null, 2), "utf8");
-		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首可播${skipped ? `（跳过 ${skipped} 首）` : ""}`);
+		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首`);
 	} catch (error) {
 		fs.writeFileSync(musicFile, "[]", "utf8");
 		console.log(`[music] 拉取失败（${error?.message || error}），写入空列表`);
