@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers 静态资源部署配置
+  // Next.js 用 output: "export" 生成 ./out，这里把它当纯静态资源发布
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kirameku",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
