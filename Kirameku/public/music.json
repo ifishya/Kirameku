@@ -1,83 +1,155 @@
 [
   {
-    "id": 1842728629,
-    "name": "如果呢",
-    "artist": "郑润泽",
-    "album": "如果呢",
-    "src": "https://music.163.com/song/media/outer/url?id=1842728629.mp3",
-    "cover": "/music/_auto/1842728629.jpg",
-    "lrcUrl": "/music/_auto/1842728629.lrc"
+    "id": "local:ヒグチアイ - 悪魔の子.mp3",
+    "name": "悪魔の子",
+    "artist": "ヒグチアイ",
+    "album": "",
+    "src": "/music/%E3%83%92%E3%82%B0%E3%83%81%E3%82%A2%E3%82%A4%20-%20%E6%82%AA%E9%AD%94%E3%81%AE%E5%AD%90.mp3",
+    "cover": "/music/_auto/3455037774.jpg",
+    "lrcUrl": "/music/_auto/3455037774.lrc"
   },
   {
-    "id": 5235487,
-    "name": "雨爱",
-    "artist": "杨丞琳",
-    "album": "为日本加油",
-    "src": "https://music.163.com/song/media/outer/url?id=5235487.mp3",
-    "cover": "/music/_auto/5235487.jpg",
-    "lrcUrl": "/music/_auto/5235487.lrc"
+    "id": "local:洛克王国 - 快乐洛克.mp3",
+    "name": "快乐洛克",
+    "artist": "洛克王国",
+    "album": "",
+    "src": "/music/%E6%B4%9B%E5%85%8B%E7%8E%8B%E5%9B%BD%20-%20%E5%BF%AB%E4%B9%90%E6%B4%9B%E5%85%8B.mp3",
+    "cover": "/music/_auto/391621.jpg",
+    "lrcUrl": "/music/_auto/391621.lrc"
   },
   {
-    "id": 2082229673,
-    "name": "答案",
-    "artist": "冒海飞 / 徐丽东",
-    "album": "音乐剧《嫌疑人X的献身》同名OST",
-    "src": "https://music.163.com/song/media/outer/url?id=2082229673.mp3",
-    "cover": "/music/_auto/2082229673.jpg",
-    "lrcUrl": "/music/_auto/2082229673.lrc"
+    "id": "local:洛克王国 - 魔法学院星辰高悬.mp3",
+    "name": "魔法学院星辰高悬",
+    "artist": "洛克王国",
+    "album": "",
+    "src": "/music/%E6%B4%9B%E5%85%8B%E7%8E%8B%E5%9B%BD%20-%20%E9%AD%94%E6%B3%95%E5%AD%A6%E9%99%A2%E6%98%9F%E8%BE%B0%E9%AB%98%E6%82%AC.mp3",
+    "cover": "/music/_auto/3445479741.jpg",
+    "lrcUrl": "/music/_auto/3445479741.lrc"
   },
   {
-    "id": 101820,
-    "name": "等你的季节",
-    "artist": "刘诗诗",
-    "album": "步步惊心 主题曲原声",
-    "src": "https://music.163.com/song/media/outer/url?id=101820.mp3",
-    "cover": "/music/_auto/101820.jpg",
-    "lrcUrl": "/music/_auto/101820.lrc"
+    "id": "local:洛克王国 - 神宠传说.mp3",
+    "name": "神宠传说",
+    "artist": "洛克王国",
+    "album": "",
+    "src": "/music/%E6%B4%9B%E5%85%8B%E7%8E%8B%E5%9B%BD%20-%20%E7%A5%9E%E5%AE%A0%E4%BC%A0%E8%AF%B4.mp3",
+    "cover": "/music/_auto/391613.jpg",
+    "lrcUrl": "/music/_auto/391613.lrc"
   },
   {
-    "id": 1403318151,
-    "name": "把回忆拼好给你",
-    "artist": "王贰浪",
-    "album": "把回忆拼好给你",
-    "src": "https://music.163.com/song/media/outer/url?id=1403318151.mp3",
-    "cover": "/music/_auto/1403318151.jpg",
-    "lrcUrl": "/music/_auto/1403318151.lrc"
+    "id": "local:洛克王国 - 信仰不曾随着岁月变迁.mp3",
+    "name": "信仰不曾随着岁月变迁",
+    "artist": "洛克王国",
+    "album": "",
+    "src": "/music/%E6%B4%9B%E5%85%8B%E7%8E%8B%E5%9B%BD%20-%20%E4%BF%A1%E4%BB%B0%E4%B8%8D%E6%9B%BE%E9%9A%8F%E7%9D%80%E5%B2%81%E6%9C%88%E5%8F%98%E8%BF%81.mp3",
+    "cover": "/music/_auto/3455051472.jpg",
+    "lrcUrl": "/music/_auto/3455051472.lrc"
   },
   {
-    "id": 1456890009,
-    "name": "罗生门（Follow）",
-    "artist": "梨冻紧 / Wiz_H张子豪",
-    "album": "罗生门（Follow）",
-    "src": "https://music.163.com/song/media/outer/url?id=1456890009.mp3",
-    "cover": "/music/_auto/1456890009.jpg",
-    "lrcUrl": "/music/_auto/1456890009.lrc"
+    "id": "local:洛克王国 - 月光祝福商店街.mp3",
+    "name": "月光祝福商店街",
+    "artist": "洛克王国",
+    "album": "",
+    "src": "/music/%E6%B4%9B%E5%85%8B%E7%8E%8B%E5%9B%BD%20-%20%E6%9C%88%E5%85%89%E7%A5%9D%E7%A6%8F%E5%95%86%E5%BA%97%E8%A1%97.mp3",
+    "cover": "/music/_auto/3458953573.jpg",
+    "lrcUrl": "/music/_auto/3458953573.lrc"
   },
   {
-    "id": 1391891631,
-    "name": "嗜好",
-    "artist": "颜人中",
-    "album": "嗜好",
-    "src": "https://music.163.com/song/media/outer/url?id=1391891631.mp3",
-    "cover": "/music/_auto/1391891631.jpg",
-    "lrcUrl": "/music/_auto/1391891631.lrc"
+    "id": "local:澤野弘之 - Call of Silence.mp3",
+    "name": "Call of Silence",
+    "artist": "澤野弘之",
+    "album": "",
+    "src": "/music/%E6%BE%A4%E9%87%8E%E5%BC%98%E4%B9%8B%20-%20Call%20of%20Silence.mp3",
+    "cover": "/music/_auto/482636090.jpg",
+    "lrcUrl": "/music/_auto/482636090.lrc"
   },
   {
-    "id": 1973665667,
-    "name": "海屿你",
-    "artist": "马也_Crabbit",
-    "album": "海屿你",
-    "src": "https://music.163.com/song/media/outer/url?id=1973665667.mp3",
-    "cover": "/music/_auto/1973665667.jpg",
-    "lrcUrl": "/music/_auto/1973665667.lrc"
+    "id": "local:澤野弘之 - Call your name.mp3",
+    "name": "Call your name",
+    "artist": "澤野弘之",
+    "album": "",
+    "src": "/music/%E6%BE%A4%E9%87%8E%E5%BC%98%E4%B9%8B%20-%20Call%20your%20name.mp3",
+    "cover": "/music/_auto/1381723556.jpg",
+    "lrcUrl": "/music/_auto/1381723556.lrc"
   },
   {
-    "id": 3376604837,
-    "name": "吹梦到西洲",
-    "artist": "叶里 / Smile_小千",
-    "album": "吹梦到西洲",
-    "src": "https://music.163.com/song/media/outer/url?id=3376604837.mp3",
-    "cover": "/music/_auto/3376604837.jpg",
-    "lrcUrl": "/music/_auto/3376604837.lrc"
+    "id": "local:Avril Lavigne - Complicated.mp3",
+    "name": "Complicated",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20Complicated.mp3",
+    "cover": "/music/_auto/16431880.jpg",
+    "lrcUrl": "/music/_auto/16431880.lrc"
+  },
+  {
+    "id": "local:Avril Lavigne - Girlfriend.mp3",
+    "name": "Girlfriend",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20Girlfriend.mp3",
+    "cover": "/music/_auto/16431835.jpg",
+    "lrcUrl": "/music/_auto/16431835.lrc"
+  },
+  {
+    "id": "local:Avril Lavigne - Innocence.mp3",
+    "name": "Innocence",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20Innocence.mp3",
+    "cover": "/music/_auto/16431842.jpg",
+    "lrcUrl": "/music/_auto/16431842.lrc"
+  },
+  {
+    "id": "local:Avril Lavigne - My Happy Ending.mp3",
+    "name": "My Happy Ending",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20My%20Happy%20Ending.mp3",
+    "cover": "/music/_auto/16431927.jpg",
+    "lrcUrl": "/music/_auto/16431927.lrc"
+  },
+  {
+    "id": "local:澤野弘之 - So ist es immer.mp3",
+    "name": "So ist es immer",
+    "artist": "澤野弘之",
+    "album": "",
+    "src": "/music/%E6%BE%A4%E9%87%8E%E5%BC%98%E4%B9%8B%20-%20So%20ist%20es%20immer.mp3",
+    "cover": "/music/_auto/482636094.jpg",
+    "lrcUrl": "/music/_auto/482636094.lrc"
+  },
+  {
+    "id": "local:澤野弘之 - The Reluctant Heroes.mp3",
+    "name": "The Reluctant Heroes",
+    "artist": "澤野弘之",
+    "album": "",
+    "src": "/music/%E6%BE%A4%E9%87%8E%E5%BC%98%E4%B9%8B%20-%20The%20Reluctant%20Heroes.mp3",
+    "cover": "/music/_auto/26562718.jpg",
+    "lrcUrl": "/music/_auto/26562718.lrc"
+  },
+  {
+    "id": "local:SiM - UNDER THE TREE.mp3",
+    "name": "UNDER THE TREE",
+    "artist": "SiM",
+    "album": "",
+    "src": "/music/SiM%20-%20UNDER%20THE%20TREE.mp3",
+    "cover": "/music/_auto/2061937657.jpg",
+    "lrcUrl": "/music/_auto/2061937657.lrc"
+  },
+  {
+    "id": "local:Avril Lavigne - When You're Gone.mp3",
+    "name": "When You're Gone",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20When%20You're%20Gone.mp3",
+    "cover": "/music/_auto/16432049.jpg",
+    "lrcUrl": "/music/_auto/16432049.lrc"
+  },
+  {
+    "id": "local:Avril Lavigne - Wish You Were Here.mp3",
+    "name": "Wish You Were Here",
+    "artist": "Avril Lavigne",
+    "album": "",
+    "src": "/music/Avril%20Lavigne%20-%20Wish%20You%20Were%20Here.mp3",
+    "cover": "/music/_auto/16432043.jpg",
+    "lrcUrl": "/music/_auto/16432043.lrc"
   }
 ]
