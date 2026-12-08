@@ -1,11 +1,16 @@
 {
-  // Cloudflare Workers 静态资源部署配置
-  // Next.js 用 output: "export" 生成 ./out，这里把它当纯静态资源发布
+  // Cloudflare Workers 部署配置
+  // Next.js 用 output: "export" 生成 ./out，当静态资源发布；
+  // /music/* 额外走 worker/index.js，补上静态资源不支持的 Range（分段下载），
+  // 否则音频的进度条拖不动。
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kirameku",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-01-01",
   "assets": {
     "directory": "./out",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/music/*"]
   }
 }
