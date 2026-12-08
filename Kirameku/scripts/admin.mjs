@@ -200,6 +200,15 @@ function collectSourceFiles() {
 	};
 	walk(path.join(root, "content"));
 	walk(path.join(root, "data"));
+	// 自己上传的音乐：只推 public/music 顶层，_auto 是构建期生成的不用推
+	const musicDir = path.join(root, "public", "music");
+	if (fs.existsSync(musicDir)) {
+		for (const entry of fs.readdirSync(musicDir, { withFileTypes: true })) {
+			if (entry.isFile() && /\.(mp3|m4a|ogg|flac|wav|lrc|jpe?g|png|webp)$/i.test(entry.name)) {
+				out.push(path.join(musicDir, entry.name));
+			}
+		}
+	}
 	return out;
 }
 
@@ -278,7 +287,7 @@ const WIDGET_JS = `
   btn.textContent = '发布到 GitHub';
   btn.style.cssText = 'background:#409eff;color:#fff;border:0;border-radius:6px;padding:9px 16px;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.25)';
   btn.onclick = async function(){
-    if (!confirm('把 content/ 和 data/ 的改动推送到 GitHub？\\n\\n推送后 Cloudflare 会重新构建，1~3 分钟后线上生效。')) return;
+    if (!confirm('把 content/、data/ 和自己上传的音乐推送到 GitHub？\\n\\n推送后 Cloudflare 会重新构建，1~3 分钟后线上生效。')) return;
     btn.disabled = true; btn.textContent = '推送中…';
     try {
       var r = await fetch('/__local/publish', { method: 'POST' });
