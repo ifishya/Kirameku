@@ -5,8 +5,8 @@
     "artist": "郑润泽",
     "album": "如果呢",
     "src": "https://music.163.com/song/media/outer/url?id=1842728629.mp3",
-    "cover": "/music/1842728629.jpg",
-    "lrcUrl": "/music/1842728629.lrc"
+    "cover": "/music/_auto/1842728629.jpg",
+    "lrcUrl": "/music/_auto/1842728629.lrc"
   },
   {
     "id": 5235487,
@@ -14,8 +14,8 @@
     "artist": "杨丞琳",
     "album": "为日本加油",
     "src": "https://music.163.com/song/media/outer/url?id=5235487.mp3",
-    "cover": "/music/5235487.jpg",
-    "lrcUrl": "/music/5235487.lrc"
+    "cover": "/music/_auto/5235487.jpg",
+    "lrcUrl": "/music/_auto/5235487.lrc"
   },
   {
     "id": 2082229673,
@@ -23,8 +23,8 @@
     "artist": "冒海飞 / 徐丽东",
     "album": "音乐剧《嫌疑人X的献身》同名OST",
     "src": "https://music.163.com/song/media/outer/url?id=2082229673.mp3",
-    "cover": "/music/2082229673.jpg",
-    "lrcUrl": "/music/2082229673.lrc"
+    "cover": "/music/_auto/2082229673.jpg",
+    "lrcUrl": "/music/_auto/2082229673.lrc"
   },
   {
     "id": 101820,
@@ -32,8 +32,8 @@
     "artist": "刘诗诗",
     "album": "步步惊心 主题曲原声",
     "src": "https://music.163.com/song/media/outer/url?id=101820.mp3",
-    "cover": "/music/101820.jpg",
-    "lrcUrl": "/music/101820.lrc"
+    "cover": "/music/_auto/101820.jpg",
+    "lrcUrl": "/music/_auto/101820.lrc"
   },
   {
     "id": 1403318151,
@@ -41,8 +41,8 @@
     "artist": "王贰浪",
     "album": "把回忆拼好给你",
     "src": "https://music.163.com/song/media/outer/url?id=1403318151.mp3",
-    "cover": "/music/1403318151.jpg",
-    "lrcUrl": "/music/1403318151.lrc"
+    "cover": "/music/_auto/1403318151.jpg",
+    "lrcUrl": "/music/_auto/1403318151.lrc"
   },
   {
     "id": 1456890009,
@@ -50,8 +50,8 @@
     "artist": "梨冻紧 / Wiz_H张子豪",
     "album": "罗生门（Follow）",
     "src": "https://music.163.com/song/media/outer/url?id=1456890009.mp3",
-    "cover": "/music/1456890009.jpg",
-    "lrcUrl": "/music/1456890009.lrc"
+    "cover": "/music/_auto/1456890009.jpg",
+    "lrcUrl": "/music/_auto/1456890009.lrc"
   },
   {
     "id": 1391891631,
@@ -59,8 +59,8 @@
     "artist": "颜人中",
     "album": "嗜好",
     "src": "https://music.163.com/song/media/outer/url?id=1391891631.mp3",
-    "cover": "/music/1391891631.jpg",
-    "lrcUrl": "/music/1391891631.lrc"
+    "cover": "/music/_auto/1391891631.jpg",
+    "lrcUrl": "/music/_auto/1391891631.lrc"
   },
   {
     "id": 1973665667,
@@ -68,8 +68,8 @@
     "artist": "马也_Crabbit",
     "album": "海屿你",
     "src": "https://music.163.com/song/media/outer/url?id=1973665667.mp3",
-    "cover": "/music/1973665667.jpg",
-    "lrcUrl": "/music/1973665667.lrc"
+    "cover": "/music/_auto/1973665667.jpg",
+    "lrcUrl": "/music/_auto/1973665667.lrc"
   },
   {
     "id": 3376604837,
@@ -77,7 +77,7 @@
     "artist": "叶里 / Smile_小千",
     "album": "吹梦到西洲",
     "src": "https://music.163.com/song/media/outer/url?id=3376604837.mp3",
-    "cover": "/music/3376604837.jpg",
-    "lrcUrl": "/music/3376604837.lrc"
+    "cover": "/music/_auto/3376604837.jpg",
+    "lrcUrl": "/music/_auto/3376604837.lrc"
   }
 ]
