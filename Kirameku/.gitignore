@@ -43,3 +43,6 @@ next-env.d.ts
 
 # blog posts (content is managed separately)
 /content/posts/
+
+# 构建期生成的音乐封面/歌词（每次构建会重新下载）
+/public/music/_auto/
