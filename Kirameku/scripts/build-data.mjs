@@ -247,7 +247,8 @@ async function neteaseCoverUrl(id) {
 
 async function buildMusic() {
 	const musicFile = path.join(root, "public", "music.json");
-	const lrcDir = path.join(root, "public", "music");
+	const musicDir = path.join(root, "public", "music");
+	const autoDir = path.join(musicDir, "_auto");
 	let playlistId = "";
 	try {
 		const raw = fs.readFileSync(path.join(root, "siteConfig.ts"), "utf8");
@@ -256,84 +257,145 @@ async function buildMusic() {
 		/* ignore */
 	}
 
-	if (!playlistId) {
-		fs.writeFileSync(musicFile, "[]", "utf8");
-		console.log("[music] 没有配置歌单 ID，写入空列表");
-		return;
+	// 只清自动生成的文件，用户自己传的 mp3 一律不碰
+	if (fs.existsSync(autoDir)) fs.rmSync(autoDir, { recursive: true, force: true });
+	fs.mkdirSync(autoDir, { recursive: true });
+
+	// 可选的手写清单：给本地音频补标题/歌手/网易云 ID
+	let manifest = {};
+	try {
+		manifest = JSON.parse(fs.readFileSync(path.join(root, "content", "music.json"), "utf8"));
+	} catch {
+		/* 没有就算了 */
 	}
 
-	try {
-		const { default: Meting } = await import("@meting/core");
-		const meting = new Meting("netease");
-		meting.format(true);
-		const raw = await meting.playlist(String(playlistId));
-		const list = JSON.parse(raw);
-
-		// 清掉上次生成的歌词，避免残留
-		if (fs.existsSync(lrcDir)) fs.rmSync(lrcDir, { recursive: true, force: true });
-		fs.mkdirSync(lrcDir, { recursive: true });
-
-		const songs = [];
-		for (const item of list) {
-			const id = item.url_id || item.id;
-			if (!id) continue;
-
-			// 官方 outer 直链，不签名不过期；版权受限的歌由前端 onError 自动跳过
-			const src = `https://music.163.com/song/media/outer/url?id=${id}.mp3`;
-
-			// 封面：构建期下载到本地，避免 CDN 防盗链/失效
-			let cover = "";
-			try {
-				const picUrl = await neteaseCoverUrl(id);
-				if (picUrl) {
-					const img = await fetch(`${picUrl}?param=300y300`);
-					if (img.ok) {
-						const buf = Buffer.from(await img.arrayBuffer());
-						if (buf.length > 1024) {
-							fs.writeFileSync(path.join(lrcDir, `${id}.jpg`), buf);
-							cover = `/music/${id}.jpg`;
-						}
+	/** 从网易云取封面 + 歌词，落到 _auto/ */
+	async function neteaseAssets(id) {
+		let cover = "";
+		let lrcUrl = "";
+		try {
+			const picUrl = await neteaseCoverUrl(id);
+			if (picUrl) {
+				const img = await fetch(`${picUrl}?param=300y300`);
+				if (img.ok) {
+					const buf = Buffer.from(await img.arrayBuffer());
+					if (buf.length > 1024) {
+						fs.writeFileSync(path.join(autoDir, `${id}.jpg`), buf);
+						cover = `/music/_auto/${id}.jpg`;
 					}
 				}
-			} catch {
-				/* ignore */
 			}
-
-			// 歌词存成本地文件，前端直接 fetch
-			let lrcUrl = "";
+		} catch {
+			/* ignore */
+		}
+		try {
+			const { default: Meting } = await import("@meting/core");
+			const meting = new Meting("netease");
+			meting.format(true);
+			const rawLrc = await meting.lyric(id);
+			let text = "";
 			try {
-				const rawLrc = await meting.lyric(id);
-				let text = "";
-				try {
-					text = JSON.parse(rawLrc)?.lyric || "";
-				} catch {
-					text = String(rawLrc || "");
-				}
-				if (text.trim()) {
-					fs.writeFileSync(path.join(lrcDir, `${id}.lrc`), text, "utf8");
-					lrcUrl = `/music/${id}.lrc`;
-				}
+				text = JSON.parse(rawLrc)?.lyric || "";
 			} catch {
-				/* ignore */
+				text = String(rawLrc || "");
+			}
+			if (text.trim()) {
+				fs.writeFileSync(path.join(autoDir, `${id}.lrc`), text, "utf8");
+				lrcUrl = `/music/_auto/${id}.lrc`;
+			}
+		} catch {
+			/* ignore */
+		}
+		return { cover, lrcUrl };
+	}
+
+	/** 自己放进 public/music 的音频 */
+	const AUDIO_EXT = [".mp3", ".m4a", ".ogg", ".flac", ".wav"];
+	const localSongs = [];
+	try {
+		const entries = fs.readdirSync(musicDir, { withFileTypes: true }).filter((d) => d.isFile());
+		const names = new Set(entries.map((d) => d.name));
+		const overrides = new Map(
+			(manifest.songs || []).filter((s) => s && s.file).map((s) => [s.file, s]),
+		);
+		for (const entry of entries) {
+			const ext = path.extname(entry.name).toLowerCase();
+			if (!AUDIO_EXT.includes(ext)) continue;
+			const base = entry.name.slice(0, entry.name.length - path.extname(entry.name).length);
+			const meta = overrides.get(entry.name) || {};
+			// "歌手 - 歌名.mp3" 自动拆开
+			const cleaned = base.replace(/_+/g, " ").trim();
+			const split = /^(.+?)\s*[-–—－]\s*(.+)$/.exec(cleaned);
+			const name = meta.name || (split ? split[2].trim() : cleaned);
+			const artist = meta.artist || (split ? split[1].trim() : "");
+
+			const enc = (f) => `/music/${encodeURIComponent(f)}`;
+			const pick = (exts) => {
+				for (const e of exts) if (names.has(base + e)) return base + e;
+				return "";
+			};
+			const coverFile = pick([".jpg", ".jpeg", ".png", ".webp"]);
+			const lrcFile = pick([".lrc"]);
+
+			let coverUrl = coverFile ? enc(coverFile) : "";
+			let lrcUrl = lrcFile ? enc(lrcFile) : "";
+
+			// 缺封面或歌词，但提供了网易云 ID → 从网易云补
+			const nid = Number(meta.neteaseId) || 0;
+			if (nid && (!coverUrl || !lrcUrl)) {
+				const assets = await neteaseAssets(nid);
+				if (!coverUrl) coverUrl = assets.cover;
+				if (!lrcUrl) lrcUrl = assets.lrcUrl;
 			}
 
-			songs.push({
-				id: Number(id),
-				name: item.name || "",
-				artist: Array.isArray(item.artist) ? item.artist.join(" / ") : String(item.artist || ""),
-				album: item.album || "",
-				src,
-				cover,
+			localSongs.push({
+				id: `local:${entry.name}`,
+				name,
+				artist,
+				album: meta.album || "",
+				src: enc(entry.name),
+				cover: coverUrl,
 				lrcUrl,
 			});
 		}
-
-		fs.writeFileSync(musicFile, JSON.stringify(songs, null, 2), "utf8");
-		console.log(`[music] 歌单 ${playlistId} → ${songs.length} 首`);
-	} catch (error) {
-		fs.writeFileSync(musicFile, "[]", "utf8");
-		console.log(`[music] 拉取失败（${error?.message || error}），写入空列表`);
+		localSongs.sort((a, b) => a.name.localeCompare(b.name, "zh"));
+	} catch {
+		/* 没有目录就算了 */
 	}
+
+	// 网易云歌单（可选，排在本地歌后面）
+	const playlistSongs = [];
+	if (playlistId) {
+		try {
+			const { default: Meting } = await import("@meting/core");
+			const meting = new Meting("netease");
+			meting.format(true);
+			const raw = await meting.playlist(String(playlistId));
+			for (const item of JSON.parse(raw)) {
+				const id = item.url_id || item.id;
+				if (!id) continue;
+				const assets = await neteaseAssets(id);
+				playlistSongs.push({
+					id: Number(id),
+					name: item.name || "",
+					artist: Array.isArray(item.artist) ? item.artist.join(" / ") : String(item.artist || ""),
+					album: item.album || "",
+					// 官方 outer 直链，不签名不过期；版权受限的歌由前端 onError 自动跳过
+					src: `https://music.163.com/song/media/outer/url?id=${id}.mp3`,
+					cover: assets.cover,
+					lrcUrl: assets.lrcUrl,
+				});
+			}
+		} catch (error) {
+			console.log(`[music] 歌单拉取失败（${error?.message || error}），只保留本地歌曲`);
+		}
+	}
+
+	const songs = [...localSongs, ...playlistSongs];
+	fs.writeFileSync(musicFile, JSON.stringify(songs, null, 2), "utf8");
+	console.log(
+		`[music] 本地 ${localSongs.length} 首 + 歌单 ${playlistSongs.length} 首 = ${songs.length} 首`,
+	);
 }
 
 await buildMusic();
