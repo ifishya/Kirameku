@@ -75,6 +75,40 @@ npm run admin
 
 需要 Node 22+（构建脚本直接 import `data/*.ts`，靠 Node 的类型剥离）。
 
+## 音乐
+
+歌单有两个来源，构建时（`scripts/build-data.mjs`）合并后写进 `public/music.json`：
+
+**一、自己传的歌（推荐，什么平台都行）**
+
+把文件丢进 `public/music/`，文件名按 `歌手 - 歌名.mp3` 起，构建时自动识别：
+
+```
+public/music/
+├── 周杰伦 - 晴天.mp3      ← 音频（mp3 / m4a / ogg / flac / wav）
+├── 周杰伦 - 晴天.lrc      ← 歌词，可选；同名就自动用
+├── 周杰伦 - 晴天.jpg      ← 封面，可选；同名就自动用
+└── _auto/                 ← 构建期生成的，别手改，已 gitignore
+```
+
+没有 `.lrc` 也没关系：在 `content/music.json` 里给它标一个网易云 ID，构建时会自动去拉歌词和封面：
+
+```json
+{
+  "songs": [
+    { "file": "周杰伦 - 晴天.mp3", "neteaseId": 186016, "name": "晴天", "artist": "周杰伦" }
+  ]
+}
+```
+
+`name` / `artist` 不填就用文件名拆出来的。
+
+**二、网易云歌单**
+
+改 `siteConfig.ts` 里的 `cloudMusicPlaylistId`，构建时用 Meting 拉歌单。播放地址用官方 `song/media/outer/url` 直链。
+
+⚠️ 歌单里的 **VIP / 版权受限的歌会匿名拉流失败**（跟账号有没有黑胶无关，那个接口不带你的登录态），前端会自动跳到下一首。想听这类歌，用第一种方式传本地文件。
+
 ## 内容结构
 
 ```
